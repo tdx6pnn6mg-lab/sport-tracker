@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Sport Tracker">
+  <meta name="theme-color" content="#111113">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <title>Sport Tracker</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    :root {
+      --bg: #111113;
+      --bg2: #18181c;
+      --bg3: #222228;
+      --bg4: #2a2a32;
+      --border: rgba(255,255,255,0.08);
+      --border2: rgba(255,255,255,0.14);
+      --text: #ededf0;
+      --text2: #7a7a8a;
+      --text3: #4a4a5a;
+      --accent: #7F77DD;
+      --accent2: #534AB7;
+      --accent-light: rgba(127,119,221,0.15);
+      --green: #1D9E75;
+      --green-light: rgba(29,158,117,0.15);
+      --red: #E24B4A;
+      --red-light: rgba(226,75,74,0.12);
+      --amber: #EF9F27;
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+    html, body { height: 100%; background: var(--bg); font-family: 'DM Sans', sans-serif; color: var(--text); overflow: hidden; }
+    .app { display: flex; flex-direction: column; height: 100dvh; max-width: 430px; margin: 0 auto; }
+
+    /* HEADER */
+    .header { padding: 52px 20px 14px; background: var(--bg2); border-bottom: 0.5px solid var(--border); }
+    .header-top { display: flex; justify-content: space-between; align-items: flex-start; }
+    .header h1 { font-size: 22px; font-weight: 600; letter-spacing: -0.5px; }
+    .header-date { font-size: 12px; color: var(--text2); margin-top: 2px; font-family: 'DM Mono', monospace; }
+    .header-stats { display: flex; gap: 12px; margin-top: 14px; }
+    .stat-pill { background: var(--bg3); border: 0.5px solid var(--border); border-radius: 20px; padding: 5px 12px; font-size: 12px; color: var(--text2); display: flex; align-items: center; gap: 6px; }
+    .stat-pill b { color: var(--text); font-weight: 500; }
+
+    /* TABS */
+    .tabs { display: flex; background: var(--bg2); border-bottom: 0.5px solid var(--border); padding: 0 20px; gap: 4px; }
+    .tab { padding: 12px 0; font-size: 13px; color: var(--text2); cursor: pointer; border-bottom: 2px solid transparent; margin-right: 20px; transition: color 0.2s; font-weight: 500; }
+    .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+    /* CONTENT */
+    .content { flex: 1; overflow-y: auto; padding: 16px 20px 100px; -webkit-overflow-scrolling: touch; }
+    .section { display: none; }
+    .section.active { display: block; }
+
+    /* CARDS */
+    .card { background: var(--bg2); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 12px; }
+    .card-label { font-size: 11px; color: var(--text2); font-family: 'DM Mono', monospace; letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 12px; }
+
+    /* INPUTS */
+    input[type=text], input[type=number] {
+      background: var(--bg3); border: 0.5px solid var(--border2); border-radius: var(--radius-sm);
+      color: var(--text); padding: 10px 12px; font-size: 14px; width: 100%;
+      font-family: 'DM Sans', sans-serif; outline: none; transition: border-color 0.2s;
+      -webkit-appearance: none;
+    }
+    input[type=text]:focus, input[type=number]:focus { border-color: var(--accent); }
+    input::placeholder { color: var(--text3); }
+    input[type=number] { -moz-appearance: textfield; }
+    input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; }
+    .input-row { display: flex; gap: 8px; margin-bottom: 10px; }
+    .input-group { flex: 1; }
+    .input-group label { display: block; font-size: 11px; color: var(--text2); margin-bottom: 5px; font-family: 'DM Mono', monospace; }
+
+    /* BUTTONS */
+    .btn { padding: 11px 18px; border-radius: var(--radius-sm); border: none; font-size: 14px; cursor: pointer; font-weight: 500; transition: all 0.15s; font-family: 'DM Sans', sans-serif; display: flex; align-items: center; justify-content: center; gap: 6px; }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--accent2); color: #fff; width: 100%; margin-top: 6px; }
+    .btn-primary:hover { background: var(--accent); }
+    .btn-ghost { background: var(--bg3); color: var(--text); border: 0.5px solid var(--border2); }
+    .btn-success { background: var(--green-light); color: var(--green); border: 0.5px solid rgba(29,158,117,0.3); }
+    .btn-danger-ghost { background: var(--red-light); color: var(--red); border: 0.5px solid rgba(226,75,74,0.3); padding: 6px 10px; font-size: 12px; }
+
+    /* EXERCISE LIST */
+    .exo-item { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 0.5px solid var(--border); }
+    .exo-item:last-child { border-bottom: none; }
+    .exo-badge { background: var(--accent-light); color: var(--accent); border-radius: 8px; padding: 4px 10px; font-size: 12px; font-weight: 600; font-family: 'DM Mono', monospace; white-space: nowrap; }
+    .exo-info { flex: 1; min-width: 0; }
+    .exo-name { font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .exo-sub { font-size: 12px; color: var(--text2); margin-top: 2px; }
+
+    /* TIMER */
+    .timer-presets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 16px; }
+    .preset { background: var(--bg3); border: 0.5px solid var(--border2); border-radius: var(--radius-sm); padding: 9px 0; text-align: center; font-size: 13px; cursor: pointer; color: var(--text2); transition: all 0.15s; font-weight: 500; }
+    .preset.active { background: var(--accent-light); border-color: rgba(127,119,221,0.4); color: var(--accent); }
+    .timer-display { text-align: center; padding: 24px 0 16px; }
+    .timer-ring { display: block; margin: 0 auto 16px; }
+    .ring-track { stroke: var(--bg3); }
+    .ring-progress { stroke: var(--accent); transition: stroke-dashoffset 1s linear, stroke 0.3s; }
+    .ring-done .ring-progress { stroke: var(--green); }
+    .timer-count { font-size: 48px; font-weight: 600; font-family: 'DM Mono', monospace; letter-spacing: -2px; }
+    .timer-status { font-size: 13px; color: var(--text2); margin-top: 4px; }
+    .timer-actions { display: flex; gap: 8px; }
+
+    /* HISTORY */
+    .history-day { margin-bottom: 20px; }
+    .history-day-label { font-size: 11px; color: var(--text2); font-family: 'DM Mono', monospace; letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 8px; padding-left: 2px; }
+    .history-exo { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 0.5px solid var(--border); }
+    .history-exo:last-child { border-bottom: none; }
+    .history-exo-name { font-size: 14px; font-weight: 500; }
+    .history-exo-detail { font-size: 12px; color: var(--text2); margin-top: 2px; }
+    .badge { border-radius: 6px; padding: 3px 9px; font-size: 11px; font-weight: 600; font-family: 'DM Mono', monospace; }
+    .badge-green { background: var(--green-light); color: var(--green); }
+    .badge-accent { background: var(--accent-light); color: var(--accent); }
+
+    /* EMPTY STATE */
+    .empty-state { text-align: center; padding: 40px 20px; color: var(--text2); font-size: 14px; line-height: 1.6; }
+    .empty-icon { font-size: 32px; margin-bottom: 12px; display: block; }
+
+    /* BOTTOM NAV */
+    .bottom-nav { display: none; }
+
+    /* CHECKBOX */
+    .toggle-row { display: flex; align-items: center; justify-content: space-between; }
+    .toggle-row label { font-size: 14px; color: var(--text); }
+    input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--accent); cursor: pointer; }
+
+    /* SCROLLBAR */
+    .content::-webkit-scrollbar { width: 4px; }
+    .content::-webkit-scrollbar-track { background: transparent; }
+    .content::-webkit-scrollbar-thumb { background: var(--bg4); border-radius: 2px; }
+  </style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="header-top">
+      <div>
+        <h1>Sport Tracker</h1>
+        <div class="header-date" id="header-date"></div>
+      </div>
+    </div>
+    <div class="header-stats">
+      <div class="stat-pill">Séances : <b id="stat-sessions">0</b></div>
+      <div class="stat-pill">Exercices : <b id="stat-exercises">0</b></div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('seance')">Séance</div>
+    <div class="tab" onclick="switchTab('timer')">Timer</div>
+    <div class="tab" onclick="switchTab('historique')">Historique</div>
+  </div>
+
+  <div class="content">
+
+    <!-- SÉANCE -->
+    <div class="section active" id="tab-seance">
+      <div class="card">
+        <div class="card-label">Nouvel exercice</div>
+        <div class="input-row" style="margin-bottom:10px">
+          <div class="input-group" style="flex:2">
+            <label>Exercice</label>
+            <input type="text" id="exo-name" placeholder="Bench press, Squat...">
+          </div>
+        </div>
+        <div class="input-row">
+          <div class="input-group">
+            <label>Séries</label>
+            <input type="number" id="sets" placeholder="3" min="1" max="99">
+          </div>
+          <div class="input-group">
+            <label>Rép.</label>
+            <input type="number" id="reps" placeholder="10" min="1" max="999">
+          </div>
+          <div class="input-group">
+            <label>Poids (kg)</label>
+            <input type="number" id="weight" placeholder="60" min="0" step="0.5">
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="addExercise()">+ Ajouter</button>
+      </div>
+
+      <div id="session-card" style="display:none">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+            <div class="card-label" style="margin:0">Séance en cours</div>
+            <button class="btn btn-success" style="padding:6px 14px;font-size:13px" onclick="saveSession()">✓ Terminer</button>
+          </div>
+          <div id="exo-list"></div>
+        </div>
+        <button class="btn btn-danger-ghost" style="width:100%;margin-top:-4px" onclick="clearSession()">Annuler la séance</button>
+      </div>
+
+      <div id="session-empty" class="empty-state">
+        <span class="empty-icon">🏋️</span>
+        Ajoutez votre premier exercice<br>pour commencer la séance.
+      </div>
+    </div>
+
+    <!-- TIMER -->
+    <div class="section" id="tab-timer">
+      <div class="card">
+        <div class="card-label">Durée du repos</div>
+        <div class="timer-presets">
+          <div class="preset active" onclick="setPreset(60,this)">1:00</div>
+          <div class="preset" onclick="setPreset(90,this)">1:30</div>
+          <div class="preset" onclick="setPreset(120,this)">2:00</div>
+          <div class="preset" onclick="setPreset(180,this)">3:00</div>
+        </div>
+        <div class="timer-display">
+          <svg class="timer-ring" id="timer-ring" width="160" height="160" viewBox="0 0 160 160">
+            <circle class="ring-track" cx="80" cy="80" r="68" fill="none" stroke-width="6"/>
+            <circle class="ring-progress" id="ring-progress" cx="80" cy="80" r="68" fill="none" stroke-width="6"
+              stroke-linecap="round"
+              stroke-dasharray="427.3"
+              stroke-dashoffset="0"
+              transform="rotate(-90 80 80)"/>
+          </svg>
+          <div class="timer-count" id="timer-count">1:00</div>
+          <div class="timer-status" id="timer-status">Prêt à démarrer</div>
+        </div>
+        <div class="timer-actions">
+          <button class="btn btn-primary" id="btn-start" onclick="toggleTimer()" style="flex:1">Démarrer</button>
+          <button class="btn btn-ghost" onclick="resetTimer()" style="width:80px">Reset</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-label">Paramètres</div>
+        <div class="toggle-row">
+          <label>Son d'alerte</label>
+          <input type="checkbox" id="sound-on" checked>
+        </div>
+      </div>
+    </div>
+
+    <!-- HISTORIQUE -->
+    <div class="section" id="tab-historique">
+      <div id="history-content"></div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  // --- Date ---
+  const now = new Date();
+  document.getElementById('header-date').textContent =
+    now.toLocaleDateString('fr-FR', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
+
+  // --- Storage helpers ---
+  function getHistory() { return JSON.parse(localStorage.getItem('sport_history') || '[]'); }
+  function saveHistory(h) { localStorage.setItem('sport_history', JSON.stringify(h)); }
+  function updateStats() {
+    const h = getHistory();
+    document.getElementById('stat-sessions').textContent = h.length;
+    document.getElementById('stat-exercises').textContent = h.reduce((a,s)=>a+s.exercises.length, 0);
+  }
+  updateStats();
+
+  // --- Session ---
+  let currentSession = [];
+
+  function addExercise() {
+    const name = document.getElementById('exo-name').value.trim();
+    const sets = parseInt(document.getElementById('sets').value);
+    const reps = parseInt(document.getElementById('reps').value);
+    const weight = parseFloat(document.getElementById('weight').value) || 0;
+    if (!name || !sets || !reps) { alert('Renseignez au minimum le nom, les séries et les répétitions.'); return; }
+    currentSession.push({ name, sets, reps, weight, time: now.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}) });
+    document.getElementById('exo-name').value = '';
+    document.getElementById('sets').value = '';
+    document.getElementById('reps').value = '';
+    document.getElementById('weight').value = '';
+    document.getElementById('exo-name').focus();
+    renderSession();
+  }
+
+  function renderSession() {
+    const empty = document.getElementById('session-empty');
+    const card = document.getElementById('session-card');
+    if (currentSession.length === 0) { empty.style.display = 'block'; card.style.display = 'none'; return; }
+    empty.style.display = 'none'; card.style.display = 'block';
+    document.getElementById('exo-list').innerHTML = currentSession.map((e, i) => `
+      <div class="exo-item">
+        <div class="exo-badge">${e.sets}×${e.reps}</div>
+        <div class="exo-info">
+          <div class="exo-name">${e.name}</div>
+          <div class="exo-sub">${e.weight > 0 ? e.weight + ' kg — ' : ''}${e.time}</div>
+        </div>
+        <button class="btn btn-danger-ghost" onclick="removeExo(${i})">✕</button>
+      </div>`).join('');
+  }
+
+  function removeExo(i) { currentSession.splice(i, 1); renderSession(); }
+
+  function saveSession() {
+    if (currentSession.length === 0) return;
+    const history = getHistory();
+    history.unshift({
+      date: new Date().toLocaleDateString('fr-FR', {weekday:'long', day:'numeric', month:'long'}),
+      timestamp: Date.now(),
+      exercises: [...currentSession]
+    });
+    saveHistory(history);
+    currentSession = [];
+    renderSession();
+    updateStats();
+    alert('Séance enregistrée !');
+  }
+
+  function clearSession() {
+    if (confirm('Annuler la séance en cours ?')) { currentSession = []; renderSession(); }
+  }
+
+  // --- Timer ---
+  const CIRC = 427.3;
+  let timerTotal = 60, timerLeft = 60, timerRunning = false, timerInterval = null;
+
+  function setPreset(sec, el) {
+    document.querySelectorAll('.preset').forEach(p => p.classList.remove('active'));
+    el.classList.add('active');
+    timerTotal = sec; timerLeft = sec;
+    timerRunning = false; clearInterval(timerInterval);
+    document.getElementById('btn-start').textContent = 'Démarrer';
+    document.getElementById('timer-status').textContent = 'Prêt à démarrer';
+    document.getElementById('timer-ring').classList.remove('ring-done');
+    updateTimerDisplay();
+  }
+
+  function toggleTimer() {
+    if (timerLeft <= 0) { resetTimer(); return; }
+    if (timerRunning) {
+      clearInterval(timerInterval); timerRunning = false;
+      document.getElementById('btn-start').textContent = 'Reprendre';
+      document.getElementById('timer-status').textContent = 'En pause';
+    } else {
+      timerRunning = true;
+      document.getElementById('btn-start').textContent = 'Pause';
+      document.getElementById('timer-status').textContent = 'Repos en cours...';
+      timerInterval = setInterval(() => {
+        timerLeft--;
+        updateTimerDisplay();
+        if (timerLeft <= 0) {
+          clearInterval(timerInterval); timerRunning = false;
+          document.getElementById('btn-start').textContent = 'Démarrer';
+          document.getElementById('timer-status').textContent = "C'est parti !";
+          document.getElementById('timer-ring').classList.add('ring-done');
+          if (document.getElementById('sound-on').checked) playBeep();
+        }
+      }, 1000);
+    }
+  }
+
+  function resetTimer() {
+    clearInterval(timerInterval); timerRunning = false; timerLeft = timerTotal;
+    document.getElementById('btn-start').textContent = 'Démarrer';
+    document.getElementById('timer-status').textContent = 'Prêt à démarrer';
+    document.getElementById('timer-ring').classList.remove('ring-done');
+    updateTimerDisplay();
+  }
+
+  function updateTimerDisplay() {
+    const m = Math.floor(timerLeft / 60), s = timerLeft % 60;
+    document.getElementById('timer-count').textContent = m + ':' + (s < 10 ? '0' : '') + s;
+    const offset = CIRC * (1 - timerLeft / timerTotal);
+    document.getElementById('ring-progress').style.strokeDashoffset = offset;
+  }
+
+  function playBeep() {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      [0, 0.18, 0.36].forEach(t => {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.connect(g); g.connect(ctx.destination);
+        o.frequency.value = 880; o.type = 'sine';
+        g.gain.setValueAtTime(0.5, ctx.currentTime + t);
+        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + t + 0.25);
+        o.start(ctx.currentTime + t); o.stop(ctx.currentTime + t + 0.3);
+      });
+    } catch(e) {}
+  }
+
+  updateTimerDisplay();
+
+  // --- History ---
+  function renderHistory() {
+    const history = getHistory();
+    const el = document.getElementById('history-content');
+    if (history.length === 0) {
+      el.innerHTML = '<div class="empty-state"><span class="empty-icon">📋</span>Aucune séance enregistrée.<br>Terminez une séance pour la voir ici.</div>';
+      return;
+    }
+    el.innerHTML = history.map(s => `
+      <div class="history-day">
+        <div class="history-day-label">${s.date}</div>
+        <div class="card" style="padding:12px 14px">
+          ${s.exercises.map(e => `
+            <div class="history-exo">
+              <div>
+                <div class="history-exo-name">${e.name}</div>
+                <div class="history-exo-detail">${e.sets} séries × ${e.reps} rép.${e.weight > 0 ? ' · ' + e.weight + ' kg' : ''}</div>
+              </div>
+              <span class="badge badge-green">${e.sets}×${e.reps}</span>
+            </div>`).join('')}
+        </div>
+      </div>`).join('');
+  }
+
+  // --- Tabs ---
+  function switchTab(name) {
+    document.querySelectorAll('.tab').forEach((t, i) => t.classList.toggle('active', ['seance','timer','historique'][i] === name));
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    if (name === 'historique') renderHistory();
+  }
+
+  // --- Service Worker ---
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+</script>
+</body>
+</html>
